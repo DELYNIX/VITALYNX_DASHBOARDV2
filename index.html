@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VITALYNX — Bedside Link</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="device-frame">
+
+    <div class="frame-top">
+      <span class="power-led"></span>
+      <span class="frame-brand">VITALYNX <span>VX-100</span></span>
+      <span class="frame-serial" id="frameSerial">SN --</span>
+    </div>
+
+    <div class="screen" id="screen">
+
+      <div class="boot-overlay" id="bootOverlay">
+        <div class="boot-text">VITALYNX VX-100</div>
+        <div class="boot-sub" id="bootSub">SELF TEST...</div>
+      </div>
+
+      <div class="scanlines" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="alarm-banner" id="alarmBanner">⚠ SINYAL HILANG — CEK KONTAK KULIT</div>
+
+      <div class="monitor">
+
+        <header class="topbar">
+          <div class="topbar-left">
+            <span id="connDot" class="dot dot--offline"></span>
+            <span id="connLabel">CONNECTING</span>
+          </div>
+          <div class="topbar-right">
+            <button id="soundToggle" class="sound-btn" type="button" aria-pressed="false">
+              <span id="soundIcon">🔇</span><span id="soundLabel">SOUND OFF</span>
+            </button>
+            <span class="uptime">UPTIME <span id="uptime">00:00:00</span></span>
+            <span class="clock" id="clock">--:--:--</span>
+          </div>
+        </header>
+
+        <section class="panel panel--wave">
+          <div class="panel-title-row">
+            <div class="panel-title">LIVE PULSE WAVEFORM</div>
+            <div class="panel-caption">waveform simulasi — kecepatan &amp; status ngikutin data sensor real-time</div>
+          </div>
+          <div class="wave-readout">
+            <span class="wave-readout-value" id="waveBpm">-- bpm</span>
+            <span class="wave-readout-sub" id="waveState">menunggu sinyal</span>
+          </div>
+          <canvas id="waveCanvas"></canvas>
+        </section>
+
+        <section class="vitals-row">
+          <article class="vital-card vital-card--hr">
+            <div class="vital-head">
+              <span class="vital-label">HEART RATE</span>
+              <span class="pulse-dot" id="pulseDot"></span>
+            </div>
+            <div class="vital-value"><span id="hrValue">--</span><span class="vital-unit">bpm</span></div>
+            <div class="vital-sub" id="hrValidity">menunggu sinyal</div>
+          </article>
+
+          <article class="vital-card vital-card--temp">
+            <div class="vital-head">
+              <span class="vital-label">BODY TEMP</span>
+            </div>
+            <div class="vital-value"><span id="tempValue">--</span><span class="vital-unit">°C</span></div>
+            <div class="vital-sub" id="tempTime">--</div>
+          </article>
+
+          <article class="vital-card vital-card--contact">
+            <div class="vital-head">
+              <span class="vital-label">SKIN CONTACT</span>
+            </div>
+            <div class="vital-value vital-value--state" id="contactValue">--</div>
+            <div class="vital-sub" id="contactTime">--</div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <div class="panel panel--trace">
+            <div class="panel-title-row">
+              <div class="panel-title">TREND HISTORIS</div>
+              <div class="panel-caption" id="traceMeta">menunggu data...</div>
+            </div>
+            <canvas id="traceCanvas"></canvas>
+            <div class="trace-stats">
+              <div class="stat-group stat-group--hr">
+                <span class="stat-group-label">HR</span>
+                <span class="stat-item">min <b id="hrMin">--</b></span>
+                <span class="stat-item">rata² <b id="hrAvg">--</b></span>
+                <span class="stat-item">maks <b id="hrMax">--</b></span>
+              </div>
+              <div class="stat-group stat-group--temp">
+                <span class="stat-group-label">TEMP</span>
+                <span class="stat-item">min <b id="tempMin">--</b></span>
+                <span class="stat-item">rata² <b id="tempAvg">--</b></span>
+                <span class="stat-item">maks <b id="tempMax">--</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel--status">
+            <div class="panel-title">DEVICE STATUS</div>
+            <ul class="status-list">
+              <li>OLED <span class="led" id="ledOled"></span></li>
+              <li>MAX30105 (HR/SpO2) <span class="led" id="ledMax"></span></li>
+              <li>MLX90614 (Temp) <span class="led" id="ledMlx"></span></li>
+              <li>Device Online <span class="led" id="ledOnline"></span></li>
+            </ul>
+            <div class="status-time" id="statusTime">belum ada laporan</div>
+          </div>
+        </section>
+
+        <section class="panel panel--recap">
+          <div class="panel-title-row">
+            <div class="panel-title">REKAP DATA</div>
+            <div class="recap-tabs" id="recapTabs">
+              <button class="recap-tab" data-period="daily">HARIAN</button>
+              <button class="recap-tab" data-period="monthly">BULANAN</button>
+              <button class="recap-tab" data-period="yearly">TAHUNAN</button>
+            </div>
+          </div>
+
+          <div class="recap-summary" id="recapSummary">
+            <div class="recap-stat">
+              <span class="recap-stat-label">RATA² HR</span>
+              <span class="recap-stat-value state--hr" id="recapAvgHr">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">RATA² TEMP</span>
+              <span class="recap-stat-value state--temp" id="recapAvgTemp">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">TOTAL SAMPLE</span>
+              <span class="recap-stat-value" id="recapSamples">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">KONTAK BAIK</span>
+              <span class="recap-stat-value" id="recapContact">--</span>
+            </div>
+          </div>
+
+          <canvas id="recapCanvas"></canvas>
+
+          <div class="recap-table-wrap">
+            <table class="recap-table" id="recapTable">
+              <thead>
+                <tr><th>PERIODE</th><th>AVG HR</th><th>AVG TEMP</th><th>SAMPLE</th><th>KONTAK</th></tr>
+              </thead>
+              <tbody id="recapTableBody">
+                <tr><td colspan="5" class="log-empty">Memuat...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel--checkrecap">
+          <div class="panel-title-row">
+            <div class="panel-title">REKAP JUMLAH CHECK</div>
+            <div class="recap-tabs" id="checkRecapTabs">
+              <button class="recap-tab" data-period="daily">HARIAN</button>
+              <button class="recap-tab" data-period="monthly">BULANAN</button>
+              <button class="recap-tab" data-period="yearly">TAHUNAN</button>
+            </div>
+          </div>
+          <div class="panel-caption">jumlah pemakaian menu Check HR/SpO2/Temp di alat — terpisah dari data telemetry background</div>
+
+          <div class="recap-summary" id="checkRecapSummary">
+            <div class="recap-stat">
+              <span class="recap-stat-label">TOTAL CHECK</span>
+              <span class="recap-stat-value" id="chkTotalAll">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">HR VALID</span>
+              <span class="recap-stat-value state--hr" id="chkHrValid">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">SPO2 VALID</span>
+              <span class="recap-stat-value" id="chkSpo2Valid">--</span>
+            </div>
+            <div class="recap-stat">
+              <span class="recap-stat-label">TEMP VALID</span>
+              <span class="recap-stat-value state--temp" id="chkTempValid">--</span>
+            </div>
+          </div>
+
+          <div class="recap-table-wrap">
+            <table class="recap-table" id="checkRecapTable">
+              <thead>
+                <tr>
+                  <th>PERIODE</th>
+                  <th>HR (total/valid)</th>
+                  <th>SPO2 (total/valid)</th>
+                  <th>TEMP (total/valid)</th>
+                </tr>
+              </thead>
+              <tbody id="checkRecapTableBody">
+                <tr><td colspan="4" class="log-empty">Memuat...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel panel--log">
+          <div class="panel-title">CHECK MODE LOG</div>
+          <div class="log-list" id="logList">
+            <div class="log-empty">Memuat...</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="frame-bottom">
+      <span class="vents"></span>
+      <span class="frame-caption">bedside telemetry link</span>
+      <span class="vents"></span>
+    </div>
+
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
